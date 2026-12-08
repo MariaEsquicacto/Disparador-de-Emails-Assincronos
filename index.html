@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fila de E-mails</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 540px;
+            background: #ffffff;
+            border: 1px solid #e4dce0;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 10px 30px #1f1b1d0f;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            margin-bottom: 6px;
+        }
+
+        p.subtitle {
+            color: #6b6267;
+            font-size: 0.92rem;
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid #e4dce0;
+            border-radius: 8px;
+            font: inherit;
+            color: #1f1b1d;
+            background: #fcfbfc;
+            margin-bottom: 10px;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: 2px solid #6e1d2e40;
+            border-color: #6e1d2e;
+            background: #ffffff;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: #6e1d2e;
+            color: #ffffff;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        button:hover {
+            background: #541422;
+        }
+
+        .link-status {
+            display: inline-block;
+            margin-top: 14px;
+            font-size: 14px;
+            color: #6e1d2e;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <h1>Disparador Assíncrono</h1>
+        <p class="subtitle">Os e-mails entram na fila e são enviados em segundo plano pelos workers.</p>
+
+
+        <form id="formulario">
+            <label for="to">Para:</label>
+            <input id="to" name="to" type="email" placeholder="exemplo@email.com" required />
+
+            <label for="subject">Assunto:</label>
+            <input id="subject" name="subject" type="text" placeholder="Escreva o assunto..." required />
+
+            <label for="text">Mensagem:</label>
+            <textarea id="text" name="text" placeholder="Escreva sua mensagem..." required></textarea>
+
+            <button type="submit">Enviar para fila</button>
+        </form>
+
+        <a class="link-status" href="/status" target="_blank">Ver status da fila</a>
+    </main>
+
+    <script>
+        const formulario = document.getElementById("formulario");
+
+        formulario.addEventListener("submit", async (evento) => {
+            evento.preventDefault(); 
+
+            const dados = new URLSearchParams(new FormData(formulario)).toString();
+
+            const resposta = await fetch("/emails", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: dados,
+            });
+
+            const resultado = await resposta.json();
+
+            if (resposta.ok) {
+                alert(resultado.mensagem || "E-mail enviado para a fila!");
+                formulario.reset(); // Limpa os campos
+            } else {
+                alert(resultado.erro || "Erro ao enviar.");
+            }
+        });
+    </script>
+</body>
+
+</html>
